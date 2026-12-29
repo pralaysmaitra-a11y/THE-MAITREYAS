@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H3(CO)5N2Mn3 3D viewer</title>
+<style>
+body{margin:0;background:#10131a;color:#e8eaf0;font:14px system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:12px}h1{font-size:19px;margin:4px 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px}
+select,button{background:#222838;color:inherit;border:1px solid #444d66;border-radius:6px;padding:5px 9px}
+canvas{width:100%;height:65vh;min-height:340px;background:#1a1f2b;border-radius:10px;touch-action:none;cursor:grab}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px}
+#info{min-height:20px}p{color:#aab1c4;line-height:1.45}
+</style></head><body><main>
+<h1>H<sub>3</sub>(CO)<sub>5</sub>N<sub>2</sub>Mn<sub>3</sub></h1>
+<div class="row">
+<select id="conf"><option value="planar">Planar</option><option value="nonplanar">Non-planar</option></select>
+<select id="hand"><option value="1">Original</option><option value="-1">Mirror image (x → −x)</option></select>
+<label><input type="checkbox" id="lab" checked> Labels</label>
+<label><input type="checkbox" id="spin"> Spin</label>
+<button id="front">Front view</button><button id="side">Side view</button>
+</div>
+<canvas id="c"></canvas>
+<div class="row" id="leg"></div><div id="info">Drag to rotate, scroll or pinch to zoom, tap an atom for its coordinates.</div>
+<p>Hypothetical model built from the formula with typical bond lengths. It is not a measured or optimised structure. Dashed lines show the Mn<sub>3</sub> triangle and bridging hydrides.</p>
+</main><script>
+const D={"labels": ["Mn", "Mn", "Mn", "H", "H", "H", "N", "N", "C", "C", "C", "C", "C", "O", "O", "O", "O", "O"], "planar": [[-1.555, -0.8978, 0.0], [1.555, -0.8978, 0.0], [0.0, 1.7956, 0.0], [-0.0, -1.5848, 0.0], [1.3725, 0.7924, 0.0], [-1.3725, 0.7924, 0.0], [-1.8415, -2.5227, 0.0], [1.8415, -2.5227, 0.0], [-3.2464, -0.2821, 0.0], [-3.1138, -1.7978, 0.0], [3.2464, -0.2821, 0.0], [3.1138, -1.7978, 0.0], [0.0, 3.5956, 0.0], [-4.3271, 0.1112, 0.0], [-4.1098, -2.3728, 0.0], [4.3271, 0.1112, 0.0], [4.1098, -2.3728, 0.0], [0.0, 4.7456, 0.0]], "nonplanar": [[-1.555, -0.8978, 0.0], [1.555, -0.8978, 0.0], [0.0, 1.7956, 0.0], [-0.0, -1.5848, 0.0], [1.3725, 0.7924, 0.0], [-1.3725, 0.7924, 0.0], [0.0, 0.0, 1.089], [-0.0, -0.0, -1.089], [-2.3391, -2.0853, 1.1023], [-2.9755, -0.983, -1.1023], [2.3391, -2.0853, -1.1023], [2.9755, -0.983, 1.1023], [0.0, 3.5956, 0.0], [-2.84, -2.844, 1.8065], [-3.883, -1.0375, -1.8065], [2.84, -2.844, -1.8065], [3.883, -1.0375, 1.8065], [0.0, 4.7456, 0.0]], "bonds": {"planar": [[0, 1, 0], [1, 2, 0], [2, 0, 0], [0, 3, 3], [1, 3, 3], [1, 4, 3], [2, 4, 3], [2, 5, 3], [0, 5, 3], [0, 6, 1], [1, 7, 1], [0, 8, 1], [0, 9, 1], [1, 10, 1], [1, 11, 1], [2, 12, 1], [8, 13, 2], [9, 14, 2], [10, 15, 2], [11, 16, 2], [12, 17, 2]], "nonplanar": [[0, 1, 0], [1, 2, 0], [2, 0, 0], [0, 3, 3], [1, 3, 3], [1, 4, 3], [2, 4, 3], [2, 5, 3], [0, 5, 3], [0, 6, 1], [1, 6, 1], [2, 6, 1], [0, 7, 1], [1, 7, 1], [2, 7, 1], [0, 8, 1], [0, 9, 1], [1, 10, 1], [1, 11, 1], [2, 12, 1], [8, 13, 2], [9, 14, 2], [10, 15, 2], [11, 16, 2], [12, 17, 2]]}};
+const STYLE={Mn:["#9400D3",.55],N:["#2b4bff",.38],C:["#606060",.38],O:["#ff2a2a",.35],H:["#ffffff",.22]};
+const $=id=>document.getElementById(id),cv=$("c"),ctx=cv.getContext("2d");
+let rx=0,ry=0,zoom=1,sel=null,proj=[];
+function draw(){
+ const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+ cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+ const key=$("conf").value,m=+$("hand").value;
+ const pts=D[key].map(p=>[p[0]*m,p[1],p[2]]);
+ const mid=[0,1,2].map(i=>(Math.min(...pts.map(p=>p[i]))+Math.max(...pts.map(p=>p[i])))/2);
+ const R=Math.max(...pts.map(p=>Math.hypot(...p.map((v,i)=>v-mid[i]))))+.7;
+ const s=Math.min(w,h)/2/R*zoom;
+ proj=pts.map((p,i)=>{let [x,y,z]=p.map((v,k)=>v-mid[k]);
+  [x,z]=[x*Math.cos(ry)+z*Math.sin(ry),-x*Math.sin(ry)+z*Math.cos(ry)];
+  [y,z]=[y*Math.cos(rx)-z*Math.sin(rx),y*Math.sin(rx)+z*Math.cos(rx)];
+  const f=30/(30-z);return{i,x:w/2+x*s*f,y:h/2-y*s*f,z,r:STYLE[D.labels[i]][1]*s*f}});
+ const items=proj.map(a=>({z:a.z,a}));
+ for(const [i,j,o] of D.bonds[key]){const a=proj[i],b=proj[j];items.push({z:(a.z+b.z)/2-.01,a,b,o})}
+ items.sort((p,q)=>p.z-q.z);
+ for(const it of items){
+  const a=it.a;
+  if(it.b){const b=it.b,L=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/L,ny=(b.x-a.x)/L;
+   ctx.strokeStyle="#8b93a8";ctx.lineWidth=Math.max(2,s*(it.o==0||it.o==3?.04:.09));ctx.setLineDash(it.o==0||it.o==3?[5,5]:[]);
+   for(const k of it.o==2?[-1,1]:[0]){const off=k*s*.09;ctx.beginPath();ctx.moveTo(a.x+nx*off,a.y+ny*off);ctx.lineTo(b.x+nx*off,b.y+ny*off);ctx.stroke()}
+   ctx.setLineDash([]);continue}
+  const el=D.labels[a.i],g=ctx.createRadialGradient(a.x-a.r*.35,a.y-a.r*.35,a.r*.1,a.x,a.y,a.r);
+  g.addColorStop(0,el=="H"?"#fff":"#e6e6f5");g.addColorStop(.35,STYLE[el][0]);g.addColorStop(1,el=="H"?"#9aa0ad":"#111");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,7);ctx.fill();
+  const ph=false;
+  if(ph||sel==a.i){ctx.setLineDash(ph?[3,3]:[]);ctx.strokeStyle="#ffd54a";ctx.lineWidth=2;ctx.beginPath();ctx.arc(a.x,a.y,a.r+3,0,7);ctx.stroke();ctx.setLineDash([])}
+  if($("lab").checked){ctx.font="12px system-ui";ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#000";ctx.strokeText(el+a.i,a.x,a.y+4);ctx.fillStyle="#fff";ctx.fillText(el+a.i,a.x,a.y+4)}
+ }
+ if(sel!=null){const p=pts[sel];$("info").textContent=D.labels[sel]+sel+":  x = "+p[0].toFixed(3)+", y = "+p[1].toFixed(3)+", z = "+p[2].toFixed(3)+" Å"}
+}
+const P=new Map();let moved=0,gap=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.offsetX,e.offsetY]);moved=0;gap=0};
+cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];P.set(e.pointerId,n);moved+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);
+ if(P.size==2){const [a,b]=[...P.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom*=g/gap;gap=g}else{ry+=(n[0]-o[0])*.01;rx+=(n[1]-o[1])*.01}
+ zoom=Math.min(4,Math.max(.4,zoom));draw()};
+cv.onpointerup=e=>{P.delete(e.pointerId);if(moved<6){const h=proj.filter(a=>Math.hypot(a.x-e.offsetX,a.y-e.offsetY)<=a.r+4).sort((a,b)=>b.z-a.z)[0];sel=h?h.i:null;draw()}};
+cv.onpointercancel=e=>P.delete(e.pointerId);
+cv.onwheel=e=>{e.preventDefault();zoom=Math.min(4,Math.max(.4,zoom*Math.exp(-e.deltaY*.001)));draw()};
+for(const id of ["conf","hand","lab"])$(id).onchange=draw;
+$("front").onclick=()=>{rx=ry=0;draw()};$("side").onclick=()=>{rx=-Math.PI/2;ry=0;draw()};
+$("leg").innerHTML=Object.entries(STYLE).map(([k,v])=>`<span><span class="dot" style="background:${v[0]}"></span>${k}</span>`).join("");
+(function tick(){if($("spin").checked){ry+=.01;draw()}requestAnimationFrame(tick)})();
+addEventListener("resize",draw);rx=-.35;ry=.4;draw();
+</script></body></html>
