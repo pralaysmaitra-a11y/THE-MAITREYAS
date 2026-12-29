@@ -52,4 +52,4 @@ Or just double-click `molecule_model_viewer.html` — it runs entirely in the br
 
 ## License
 
-No license file exists yet in this repository. If you plan to publish or reuse this code, add a `LICENSE` file (e.g. MIT) and reference it here.
+M.I.T. Licensed!
