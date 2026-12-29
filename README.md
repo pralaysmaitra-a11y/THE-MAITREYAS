@@ -52,4 +52,4 @@ Or just double-click `molecule_model_viewer.html` — it runs entirely in the br
 
 ## License
 
-M.I.T. Licensed!
+M.I.T. Licensed.
