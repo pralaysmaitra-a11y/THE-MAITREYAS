@@ -1,0 +1,24 @@
+{
+  "repository": "pralaysmaitra-a11y/THE-MAITREYAS",
+  "source": "GitHub repository traffic API (views and clones)",
+  "window_start": "2026-12-16",
+  "window_end": "2026-12-29",
+  "window_days": 14,
+  "scope_note": "GitHub exposes repository traffic for a rolling 14-day window. These figures are repository traffic, not all-time or general website audience analytics.",
+  "daily": [
+    {"date": "2026-12-16", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-17", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-18", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-19", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-20", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-21", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-22", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-23", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-24", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-25", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-26", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-27", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-28", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0},
+    {"date": "2026-12-29", "views": 0, "unique_views": 0, "clones": 0, "unique_cloners": 0}
+  ]
+}
